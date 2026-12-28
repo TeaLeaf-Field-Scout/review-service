@@ -1,0 +1,649 @@
+{
+  "id": "14a21f04-15c5-4953-8b48-1e5b8c622568",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "review.correction_requests": {
+      "name": "correction_requests",
+      "schema": "review",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "review_id": {
+          "name": "review_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "base_revision_id": {
+          "name": "base_revision_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "requested_by_actor_id": {
+          "name": "requested_by_actor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_reason": {
+          "name": "request_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'requested'"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "submitted_revision_id": {
+          "name": "submitted_revision_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "applied_revision_id": {
+          "name": "applied_revision_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "correction_requests_one_active": {
+          "name": "correction_requests_one_active",
+          "columns": [
+            {
+              "expression": "review_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"review\".\"correction_requests\".\"status\" in ('requested', 'resubmitted', 'approved')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "correction_requests_queue": {
+          "name": "correction_requests_queue",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"review\".\"correction_requests\".\"status\" in ('requested', 'resubmitted', 'approved')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "correction_requests_history": {
+          "name": "correction_requests_history",
+          "columns": [
+            {
+              "expression": "review_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "correction_requests_locked_revision": {
+          "name": "correction_requests_locked_revision",
+          "columns": [
+            {
+              "expression": "review_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "base_revision_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "correction_requests_review_id_reviews_id_fk": {
+          "name": "correction_requests_review_id_reviews_id_fk",
+          "tableFrom": "correction_requests",
+          "tableTo": "reviews",
+          "schemaTo": "review",
+          "columnsFrom": [
+            "review_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "correction_requests_review_id_id": {
+          "name": "correction_requests_review_id_id",
+          "nullsNotDistinct": false,
+          "columns": [
+            "review_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "correction_requests_status": {
+          "name": "correction_requests_status",
+          "value": "\"review\".\"correction_requests\".\"status\" in ('requested', 'resubmitted', 'approved', 'applied', 'rejected', 'cancelled')"
+        },
+        "correction_requests_version": {
+          "name": "correction_requests_version",
+          "value": "\"review\".\"correction_requests\".\"version\" > 0"
+        },
+        "correction_requests_timestamps": {
+          "name": "correction_requests_timestamps",
+          "value": "\"review\".\"correction_requests\".\"updated_at\" >= \"review\".\"correction_requests\".\"created_at\""
+        },
+        "correction_requests_references": {
+          "name": "correction_requests_references",
+          "value": "\"review\".\"correction_requests\".\"base_revision_id\" ~ '[^[:space:]]' AND \"review\".\"correction_requests\".\"requested_by_actor_id\" ~ '[^[:space:]]' AND \"review\".\"correction_requests\".\"request_reason\" ~ '[^[:space:]]' AND \"review\".\"correction_requests\".\"submitted_revision_id\" ~ '[^[:space:]]' AND \"review\".\"correction_requests\".\"applied_revision_id\" ~ '[^[:space:]]'"
+        },
+        "correction_requests_revisions": {
+          "name": "correction_requests_revisions",
+          "value": "\n      (\"review\".\"correction_requests\".\"submitted_revision_id\" is not null) = (\"review\".\"correction_requests\".\"status\" in ('resubmitted', 'approved', 'applied', 'rejected'))\n      and (\"review\".\"correction_requests\".\"applied_revision_id\" is not null) = (\"review\".\"correction_requests\".\"status\" = 'applied')\n      and \"review\".\"correction_requests\".\"submitted_revision_id\" <> \"review\".\"correction_requests\".\"base_revision_id\"\n      and \"review\".\"correction_requests\".\"applied_revision_id\" <> \"review\".\"correction_requests\".\"base_revision_id\"\n    "
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "review.review_transitions": {
+      "name": "review_transitions",
+      "schema": "review",
+      "columns": {
+        "review_id": {
+          "name": "review_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "review_version": {
+          "name": "review_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "from_status": {
+          "name": "from_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "to_status": {
+          "name": "to_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "producer_event_id": {
+          "name": "producer_event_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_namespace": {
+          "name": "source_namespace",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "replay_key": {
+          "name": "replay_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estate_id": {
+          "name": "estate_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "division_id": {
+          "name": "division_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "evaluated_revision_id": {
+          "name": "evaluated_revision_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "previous_effective_revision_id": {
+          "name": "previous_effective_revision_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resulting_effective_revision_id": {
+          "name": "resulting_effective_revision_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resulting_claimant_actor_id": {
+          "name": "resulting_claimant_actor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "correction_id": {
+          "name": "correction_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "correction_version": {
+          "name": "correction_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "from_correction_status": {
+          "name": "from_correction_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "to_correction_status": {
+          "name": "to_correction_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "submitted_revision_id": {
+          "name": "submitted_revision_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "review_transitions_correction_history": {
+          "name": "review_transitions_correction_history",
+          "columns": [
+            {
+              "expression": "correction_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "correction_version",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"review\".\"review_transitions\".\"correction_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "review_transitions_review_id_reviews_id_fk": {
+          "name": "review_transitions_review_id_reviews_id_fk",
+          "tableFrom": "review_transitions",
+          "tableTo": "reviews",
+          "schemaTo": "review",
+          "columnsFrom": [
+            "review_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "review_transitions_correction_fk": {
+          "name": "review_transitions_correction_fk",
+          "tableFrom": "review_transitions",
+          "tableTo": "correction_requests",
+          "schemaTo": "review",
+          "columnsFrom": [
+            "review_id",
+            "correction_id"
+          ],
+          "columnsTo": [
+            "review_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "review_transitions_review_id_review_version_pk": {
+          "name": "review_transitions_review_id_review_version_pk",
+          "columns": [
+            "review_id",
+            "review_version"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "review_transitions_replay": {
+          "name": "review_transitions_replay",
+          "nullsNotDistinct": false,
+          "columns": [
+            "review_id",
+            "source_namespace",
+            "replay_key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "review_transitions_action": {
+          "name": "review_transitions_action",
+          "value": "\"review\".\"review_transitions\".\"action\" in ('create', 'claim', 'verify', 'flag', 'reopen', 'reconcile_scope', 'request_correction', 'resubmit_correction', 'approve_correction', 'apply_correction', 'reject_correction', 'cancel_correction')"
+        },
+        "review_transitions_status": {
+          "name": "review_transitions_status",
+          "value": "\"review\".\"review_transitions\".\"from_status\" in ('submitted', 'in_review', 'verified', 'flagged', 'correction_requested') and \"review\".\"review_transitions\".\"to_status\" in ('submitted', 'in_review', 'verified', 'flagged', 'correction_requested')"
+        },
+        "review_transitions_author": {
+          "name": "review_transitions_author",
+          "value": "num_nonnulls(\"review\".\"review_transitions\".\"actor_id\", \"review\".\"review_transitions\".\"producer_event_id\") = 1 and (\"review\".\"review_transitions\".\"producer_event_id\" is null or \"review\".\"review_transitions\".\"producer_event_id\" = \"review\".\"review_transitions\".\"replay_key\")"
+        },
+        "review_transitions_hash": {
+          "name": "review_transitions_hash",
+          "value": "octet_length(\"review\".\"review_transitions\".\"request_hash\") = 32"
+        },
+        "review_transitions_references": {
+          "name": "review_transitions_references",
+          "value": "\"review\".\"review_transitions\".\"actor_id\" ~ '[^[:space:]]' AND \"review\".\"review_transitions\".\"producer_event_id\" ~ '[^[:space:]]' AND \"review\".\"review_transitions\".\"source_namespace\" ~ '[^[:space:]]' AND \"review\".\"review_transitions\".\"replay_key\" ~ '[^[:space:]]' AND \"review\".\"review_transitions\".\"estate_id\" ~ '[^[:space:]]' AND \"review\".\"review_transitions\".\"division_id\" ~ '[^[:space:]]' AND \"review\".\"review_transitions\".\"evaluated_revision_id\" ~ '[^[:space:]]' AND \"review\".\"review_transitions\".\"previous_effective_revision_id\" ~ '[^[:space:]]' AND \"review\".\"review_transitions\".\"resulting_effective_revision_id\" ~ '[^[:space:]]' AND \"review\".\"review_transitions\".\"resulting_claimant_actor_id\" ~ '[^[:space:]]' AND \"review\".\"review_transitions\".\"submitted_revision_id\" ~ '[^[:space:]]' AND \"review\".\"review_transitions\".\"reason\" ~ '[^[:space:]]'"
+        },
+        "review_transitions_reason": {
+          "name": "review_transitions_reason",
+          "value": "\"review\".\"review_transitions\".\"action\" not in ('flag', 'reopen', 'request_correction', 'reject_correction') or \"review\".\"review_transitions\".\"reason\" is not null"
+        },
+        "review_transitions_creation": {
+          "name": "review_transitions_creation",
+          "value": "\n    (\"review\".\"review_transitions\".\"action\" = 'create') = (\"review\".\"review_transitions\".\"review_version\" = 1)\n    and (\"review\".\"review_transitions\".\"action\" = 'create') = (\"review\".\"review_transitions\".\"from_status\" is null)\n    and (\"review\".\"review_transitions\".\"action\" = 'create') = (\"review\".\"review_transitions\".\"previous_effective_revision_id\" is null)\n    and (\"review\".\"review_transitions\".\"action\" <> 'create' or (\"review\".\"review_transitions\".\"to_status\" = 'submitted' and \"review\".\"review_transitions\".\"resulting_claimant_actor_id\" is null))\n    and \"review\".\"review_transitions\".\"review_version\" > 0\n  "
+        },
+        "review_transitions_decision_revision": {
+          "name": "review_transitions_decision_revision",
+          "value": "\"review\".\"review_transitions\".\"action\" not in ('verify', 'flag') or (\n    \"review\".\"review_transitions\".\"evaluated_revision_id\" is not null\n    and \"review\".\"review_transitions\".\"evaluated_revision_id\" = \"review\".\"review_transitions\".\"previous_effective_revision_id\"\n    and \"review\".\"review_transitions\".\"evaluated_revision_id\" = \"review\".\"review_transitions\".\"resulting_effective_revision_id\"\n  )"
+        },
+        "review_transitions_correction": {
+          "name": "review_transitions_correction",
+          "value": "\n    (\"review\".\"review_transitions\".\"action\" in ('request_correction', 'resubmit_correction', 'approve_correction', 'apply_correction', 'reject_correction', 'cancel_correction')) = (\"review\".\"review_transitions\".\"correction_id\" is not null)\n    and (\"review\".\"review_transitions\".\"correction_id\" is not null) = (\"review\".\"review_transitions\".\"correction_version\" is not null)\n    and (\"review\".\"review_transitions\".\"correction_id\" is not null) = (\"review\".\"review_transitions\".\"to_correction_status\" is not null)\n    and (\"review\".\"review_transitions\".\"action\" in ('resubmit_correction', 'approve_correction', 'apply_correction', 'reject_correction', 'cancel_correction')) = (\"review\".\"review_transitions\".\"from_correction_status\" is not null)\n    and (\"review\".\"review_transitions\".\"correction_version\" is null or (\"review\".\"review_transitions\".\"correction_version\" > 0 and (\"review\".\"review_transitions\".\"correction_version\" = 1) = (\"review\".\"review_transitions\".\"action\" = 'request_correction')))\n    and \"review\".\"review_transitions\".\"from_correction_status\" in ('requested', 'resubmitted', 'approved', 'applied', 'rejected', 'cancelled')\n    and \"review\".\"review_transitions\".\"to_correction_status\" in ('requested', 'resubmitted', 'approved', 'applied', 'rejected', 'cancelled')\n  "
+        },
+        "review_transitions_correction_lock": {
+          "name": "review_transitions_correction_lock",
+          "value": "\n    \"review\".\"review_transitions\".\"action\" not in ('request_correction', 'reject_correction', 'cancel_correction')\n    or (\"review\".\"review_transitions\".\"to_status\" = 'correction_requested' and \"review\".\"review_transitions\".\"previous_effective_revision_id\" = \"review\".\"review_transitions\".\"resulting_effective_revision_id\")\n  "
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "review.reviews": {
+      "name": "reviews",
+      "schema": "review",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "observation_id": {
+          "name": "observation_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "estate_id": {
+          "name": "estate_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "division_id": {
+          "name": "division_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'submitted'"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "claimant_actor_id": {
+          "name": "claimant_actor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "effective_revision_id": {
+          "name": "effective_revision_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "reviews_queue": {
+          "name": "reviews_queue",
+          "columns": [
+            {
+              "expression": "estate_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "division_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "reviews_observation_id_unique": {
+          "name": "reviews_observation_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "observation_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "reviews_status": {
+          "name": "reviews_status",
+          "value": "\"review\".\"reviews\".\"status\" in ('submitted', 'in_review', 'verified', 'flagged', 'correction_requested')"
+        },
+        "reviews_version": {
+          "name": "reviews_version",
+          "value": "\"review\".\"reviews\".\"version\" > 0"
+        },
+        "reviews_timestamps": {
+          "name": "reviews_timestamps",
+          "value": "\"review\".\"reviews\".\"updated_at\" >= \"review\".\"reviews\".\"created_at\""
+        },
+        "reviews_references": {
+          "name": "reviews_references",
+          "value": "\"review\".\"reviews\".\"observation_id\" ~ '[^[:space:]]' AND \"review\".\"reviews\".\"estate_id\" ~ '[^[:space:]]' AND \"review\".\"reviews\".\"division_id\" ~ '[^[:space:]]' AND \"review\".\"reviews\".\"claimant_actor_id\" ~ '[^[:space:]]' AND \"review\".\"reviews\".\"effective_revision_id\" ~ '[^[:space:]]'"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

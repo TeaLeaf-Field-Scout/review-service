@@ -1,0 +1,2569 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.tealeaf.invalid/review/events.schema.json",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ObservationSubmitted"
+    },
+    {
+      "$ref": "#/$defs/ReviewVerified"
+    },
+    {
+      "$ref": "#/$defs/ReviewFlagged"
+    },
+    {
+      "$ref": "#/$defs/CorrectionRequested"
+    },
+    {
+      "$ref": "#/$defs/CorrectionResubmitted"
+    },
+    {
+      "$ref": "#/$defs/RevisionApplied"
+    },
+    {
+      "$ref": "#/$defs/CorrectionApproved"
+    },
+    {
+      "$ref": "#/$defs/CorrectionRejected"
+    },
+    {
+      "$ref": "#/$defs/CorrectionCancelled"
+    },
+    {
+      "$ref": "#/$defs/ExpertReviewRequested"
+    },
+    {
+      "$ref": "#/$defs/ExpertCaseLinked"
+    },
+    {
+      "$ref": "#/$defs/DiagnosisConfirmed"
+    },
+    {
+      "$ref": "#/$defs/ExpertReferralConfirmed"
+    },
+    {
+      "$ref": "#/$defs/QuarantineDecisionRecorded"
+    },
+    {
+      "$ref": "#/$defs/QuarantineIngested"
+    },
+    {
+      "$ref": "#/$defs/QuarantineIngestFailed"
+    }
+  ],
+  "$defs": {
+    "ObservationSubmitted": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/ObservationSubmitted.v1.schema.json",
+      "title": "ObservationSubmitted",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "ObservationSubmitted"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "capture"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "revision_id",
+            "revision_number",
+            "submitted_at",
+            "captured_at",
+            "severity",
+            "gps",
+            "provenance",
+            "suspected_disease_id"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "submitted_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "captured_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "gps": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "latitude",
+                    "longitude",
+                    "accuracy_m"
+                  ],
+                  "properties": {
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "accuracy_m": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "suspected_disease_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "event_id": "EVT-SYN-ObservationSubmitted-901",
+          "event_type": "ObservationSubmitted",
+          "schema_version": 1,
+          "producer": "capture",
+          "aggregate_id": "OBS-SYN-901",
+          "sequence": 1,
+          "occurred_at": "2035-01-01T09:30:00Z",
+          "actor_id": null,
+          "correlation_id": "REQ-SYN-901",
+          "causation_id": null,
+          "idempotency_key": null,
+          "estate_id": "EST-SYN-901",
+          "division_id": "DIV-SYN-901",
+          "payload": {
+            "observation_id": "OBS-SYN-901",
+            "revision_id": "OBS-SYN-901-R1",
+            "revision_number": 1,
+            "submitted_at": "2035-01-01T09:10:00Z",
+            "captured_at": "2035-01-01T09:00:00Z",
+            "severity": "high",
+            "gps": null,
+            "provenance": "field_capture",
+            "suspected_disease_id": null
+          }
+        }
+      ]
+    },
+    "ReviewVerified": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/ReviewVerified.v1.schema.json",
+      "title": "ReviewVerified",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "ReviewVerified"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "review"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "revision_id",
+            "revision_number",
+            "decision",
+            "reason"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "decision": {
+              "const": "verified"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "event_id": "EVT-SYN-ReviewVerified-901",
+          "event_type": "ReviewVerified",
+          "schema_version": 1,
+          "producer": "review",
+          "aggregate_id": "REV-SYN-901",
+          "sequence": 3,
+          "occurred_at": "2035-01-01T09:30:00Z",
+          "actor_id": "USR-SUP-SYN-901",
+          "correlation_id": "REQ-SYN-901",
+          "causation_id": "REQ-SYN-901",
+          "idempotency_key": "synthetic-verify-901",
+          "estate_id": "EST-SYN-901",
+          "division_id": "DIV-SYN-901",
+          "payload": {
+            "observation_id": "OBS-SYN-901",
+            "revision_id": "OBS-SYN-901-R1",
+            "revision_number": 1,
+            "decision": "verified",
+            "reason": null
+          }
+        }
+      ]
+    },
+    "ReviewFlagged": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/ReviewFlagged.v1.schema.json",
+      "title": "ReviewFlagged",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "ReviewFlagged"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "review"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "revision_id",
+            "revision_number",
+            "decision",
+            "reason"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "decision": {
+              "const": "flagged"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "event_id": "EVT-SYN-ReviewFlagged-901",
+          "event_type": "ReviewFlagged",
+          "schema_version": 1,
+          "producer": "review",
+          "aggregate_id": "REV-SYN-901",
+          "sequence": 3,
+          "occurred_at": "2035-01-01T09:30:00Z",
+          "actor_id": "USR-SUP-SYN-901",
+          "correlation_id": "REQ-SYN-901",
+          "causation_id": "REQ-SYN-901",
+          "idempotency_key": "synthetic-flag-901",
+          "estate_id": "EST-SYN-901",
+          "division_id": "DIV-SYN-901",
+          "payload": {
+            "observation_id": "OBS-SYN-901",
+            "revision_id": "OBS-SYN-901-R1",
+            "revision_number": 1,
+            "decision": "flagged",
+            "reason": "Synthetic scenario: example evidence review requires follow-up."
+          }
+        }
+      ]
+    },
+    "CorrectionRequested": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/CorrectionRequested.v1.schema.json",
+      "title": "CorrectionRequested",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "CorrectionRequested"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "review"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "correction_id",
+            "base_revision_id",
+            "base_revision_number",
+            "requested_revision_number",
+            "reason"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "correction_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "base_revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "base_revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "requested_revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "event_id": "EVT-SYN-CorrectionRequested-901",
+          "event_type": "CorrectionRequested",
+          "schema_version": 1,
+          "producer": "review",
+          "aggregate_id": "REV-SYN-901",
+          "sequence": 3,
+          "occurred_at": "2035-01-01T09:30:00Z",
+          "actor_id": "USR-SUP-SYN-901",
+          "correlation_id": "REQ-SYN-901",
+          "causation_id": "REQ-SYN-901",
+          "idempotency_key": "synthetic-correction-901",
+          "estate_id": "EST-SYN-901",
+          "division_id": "DIV-SYN-901",
+          "payload": {
+            "observation_id": "OBS-SYN-901",
+            "correction_id": "COR-SYN-901",
+            "base_revision_id": "OBS-SYN-901-R1",
+            "base_revision_number": 1,
+            "requested_revision_number": 2,
+            "reason": "Synthetic scenario: request a replacement evidence example."
+          }
+        }
+      ]
+    },
+    "CorrectionResubmitted": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/CorrectionResubmitted.v1.schema.json",
+      "title": "CorrectionResubmitted",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "CorrectionResubmitted"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "capture"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "correction_id",
+            "base_revision_number",
+            "revision_id",
+            "revision_number"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "correction_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "base_revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        }
+      }
+    },
+    "RevisionApplied": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/RevisionApplied.v1.schema.json",
+      "title": "RevisionApplied",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "RevisionApplied"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "capture"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "correction_id",
+            "base_revision_number",
+            "revision_id",
+            "revision_number",
+            "changes"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "correction_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "base_revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "changes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "old_value",
+                  "new_value"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "old_value": {},
+                  "new_value": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "CorrectionApproved": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/CorrectionApproved.v1.schema.json",
+      "title": "CorrectionApproved",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "CorrectionApproved"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "review"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "correction_id",
+            "decision",
+            "reason",
+            "proposed_revision_id"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "correction_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "decision": {
+              "const": "approved"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "proposed_revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      }
+    },
+    "CorrectionRejected": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/CorrectionRejected.v1.schema.json",
+      "title": "CorrectionRejected",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "CorrectionRejected"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "review"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "correction_id",
+            "decision",
+            "reason",
+            "proposed_revision_id"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "correction_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "decision": {
+              "const": "rejected"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "proposed_revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      }
+    },
+    "CorrectionCancelled": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/CorrectionCancelled.v1.schema.json",
+      "title": "CorrectionCancelled",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "CorrectionCancelled"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "review"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "correction_id",
+            "decision",
+            "reason",
+            "proposed_revision_id"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "correction_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "decision": {
+              "const": "cancelled"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "proposed_revision_id": {
+              "type": "null"
+            }
+          }
+        }
+      }
+    },
+    "ExpertReviewRequested": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/ExpertReviewRequested.v1.schema.json",
+      "title": "ExpertReviewRequested",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "ExpertReviewRequested"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "review"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "revision_id",
+            "revision_number",
+            "referral_id",
+            "expert_id",
+            "reason"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "referral_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "expert_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        }
+      }
+    },
+    "ExpertCaseLinked": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/ExpertCaseLinked.v1.schema.json",
+      "title": "ExpertCaseLinked",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "ExpertCaseLinked"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "cases"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "revision_id",
+            "revision_number",
+            "referral_id",
+            "case_id",
+            "case_version"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "referral_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "case_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        }
+      }
+    },
+    "DiagnosisConfirmed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/DiagnosisConfirmed.v1.schema.json",
+      "title": "DiagnosisConfirmed",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "DiagnosisConfirmed"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "cases"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "revision_id",
+            "revision_number",
+            "case_id",
+            "diagnosis_id",
+            "diagnosis_version"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "diagnosis_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "diagnosis_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        }
+      }
+    },
+    "ExpertReferralConfirmed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/ExpertReferralConfirmed.v1.schema.json",
+      "title": "ExpertReferralConfirmed",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "ExpertReferralConfirmed"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "review"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observation_id",
+            "revision_id",
+            "revision_number",
+            "referral_id",
+            "case_id",
+            "diagnosis_id",
+            "diagnosis_version"
+          ],
+          "properties": {
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision_number": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "referral_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "case_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "diagnosis_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "diagnosis_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        }
+      }
+    },
+    "QuarantineDecisionRecorded": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/QuarantineDecisionRecorded.v1.schema.json",
+      "title": "QuarantineDecisionRecorded",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "QuarantineDecisionRecorded"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "review"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decision_id",
+            "quarantine_id",
+            "decision",
+            "target_division_id",
+            "evidence_hash",
+            "reason"
+          ],
+          "properties": {
+            "decision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "quarantine_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "decision": {
+              "type": "string",
+              "enum": [
+                "release",
+                "reclassify",
+                "reject"
+              ]
+            },
+            "target_division_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_hash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "reclassify"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target_division_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "target_division_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "QuarantineIngested": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/QuarantineIngested.v1.schema.json",
+      "title": "QuarantineIngested",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "QuarantineIngested"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "capture"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "quarantine_id",
+            "decision_id",
+            "observation_id"
+          ],
+          "properties": {
+            "quarantine_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "decision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "observation_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      }
+    },
+    "QuarantineIngestFailed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://contracts.tealeaf.invalid/review/QuarantineIngestFailed.v1.schema.json",
+      "title": "QuarantineIngestFailed",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_id",
+        "sequence",
+        "occurred_at",
+        "actor_id",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "estate_id",
+        "division_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_type": {
+          "const": "QuarantineIngestFailed"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "capture"
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "causation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "division_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "quarantine_id",
+            "decision_id",
+            "failure_code"
+          ],
+          "properties": {
+            "quarantine_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "decision_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "failure_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      }
+    }
+  }
+}

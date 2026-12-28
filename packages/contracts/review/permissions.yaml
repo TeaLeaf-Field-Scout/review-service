@@ -1,0 +1,33 @@
+{
+  "status": "draft",
+  "permissions": [
+    {
+      "key": "review.queue.read_scoped",
+      "description": "List or read reviews and associated evidence references",
+      "scope": "estate_division_pair",
+      "role": "Supervisor",
+      "status": "baseline_key"
+    },
+    {
+      "key": "review.claim.write_scoped",
+      "description": "Claim a submitted review",
+      "scope": "estate_division_pair",
+      "role": "Supervisor",
+      "status": "proposed_key"
+    },
+    {
+      "key": "review.decision.write_scoped",
+      "description": "Verify or flag a review claimed by the actor",
+      "scope": "estate_division_pair",
+      "role": "Supervisor",
+      "status": "baseline_key"
+    },
+    {
+      "key": "review.correction.request_scoped",
+      "description": "Request correction on a review claimed by the actor",
+      "scope": "estate_division_pair",
+      "role": "Supervisor",
+      "status": "baseline_key"
+    }
+  ]
+}

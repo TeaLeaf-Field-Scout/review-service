@@ -1,0 +1,307 @@
+{
+  "scenario": "Independent synthetic command branches begin with one example Review; claim precedes each decision branch.",
+  "ids": {
+    "estate_id": "EST-SYN-901",
+    "division_id": "DIV-SYN-901",
+    "out_of_scope_division_id": "DIV-SYN-902",
+    "observation_id": "OBS-SYN-901",
+    "review_id": "REV-SYN-901",
+    "supervisor_id": "USR-SUP-SYN-901",
+    "referral_id": "REF-SYN-901"
+  },
+  "queue": {
+    "items": [
+      {
+        "review_id": "REV-SYN-901",
+        "observation_id": "OBS-SYN-901",
+        "estate_id": "EST-SYN-901",
+        "division_id": "DIV-SYN-901",
+        "revision_id": "OBS-SYN-901-R1",
+        "revision_number": 1,
+        "severity": "high",
+        "status": "submitted",
+        "version": 1,
+        "submitted_at": "2035-01-01T09:10:00Z",
+        "claimed_by": null,
+        "final_decision_at": null
+      }
+    ],
+    "next_cursor": null
+  },
+  "detail": {
+    "review_id": "REV-SYN-901",
+    "observation_id": "OBS-SYN-901",
+    "estate_id": "EST-SYN-901",
+    "division_id": "DIV-SYN-901",
+    "revision_id": "OBS-SYN-901-R1",
+    "revision_number": 1,
+    "severity": "high",
+    "status": "submitted",
+    "version": 1,
+    "submitted_at": "2035-01-01T09:10:00Z",
+    "claimed_by": null,
+    "final_decision_at": null,
+    "captured_at": "2035-01-01T09:00:00Z",
+    "gps": null,
+    "provenance": "field_capture",
+    "suspected_disease_id": null,
+    "active_correction": null,
+    "revisions": [
+      {
+        "revision_id": "OBS-SYN-901-R1",
+        "revision_number": 1,
+        "image_ids": [
+          "IMG-SYN-901"
+        ]
+      }
+    ],
+    "history": [
+      {
+        "version": 1,
+        "action": "submitted",
+        "from_status": null,
+        "to_status": "submitted",
+        "revision_id": "OBS-SYN-901-R1",
+        "revision_number": 1,
+        "occurred_at": "2035-01-01T09:10:00Z",
+        "actor_id": null,
+        "reason": null
+      }
+    ],
+    "next_revision_cursor": null,
+    "next_history_cursor": null
+  },
+  "commands": {
+    "claimReview": {
+      "request": {
+        "path": {
+          "review_id": "REV-SYN-901"
+        },
+        "headers": {
+          "Idempotency-Key": "synthetic-claim-901"
+        },
+        "body": {
+          "expected_version": 1
+        }
+      },
+      "response": {
+        "review_id": "REV-SYN-901",
+        "observation_id": "OBS-SYN-901",
+        "estate_id": "EST-SYN-901",
+        "division_id": "DIV-SYN-901",
+        "revision_id": "OBS-SYN-901-R1",
+        "revision_number": 1,
+        "severity": "high",
+        "status": "in_review",
+        "version": 2,
+        "submitted_at": "2035-01-01T09:10:00Z",
+        "claimed_by": "USR-SUP-SYN-901",
+        "final_decision_at": null
+      }
+    },
+    "verifyReview": {
+      "request": {
+        "path": {
+          "review_id": "REV-SYN-901"
+        },
+        "headers": {
+          "Idempotency-Key": "synthetic-verify-901"
+        },
+        "body": {
+          "expected_version": 2
+        }
+      },
+      "response": {
+        "review_id": "REV-SYN-901",
+        "observation_id": "OBS-SYN-901",
+        "estate_id": "EST-SYN-901",
+        "division_id": "DIV-SYN-901",
+        "revision_id": "OBS-SYN-901-R1",
+        "revision_number": 1,
+        "severity": "high",
+        "status": "verified",
+        "version": 3,
+        "submitted_at": "2035-01-01T09:10:00Z",
+        "claimed_by": "USR-SUP-SYN-901",
+        "final_decision_at": "2035-01-01T09:30:00Z"
+      }
+    },
+    "flagReview": {
+      "request": {
+        "path": {
+          "review_id": "REV-SYN-901"
+        },
+        "headers": {
+          "Idempotency-Key": "synthetic-flag-901"
+        },
+        "body": {
+          "expected_version": 2,
+          "reason": "Synthetic scenario: example evidence review requires follow-up."
+        }
+      },
+      "response": {
+        "review_id": "REV-SYN-901",
+        "observation_id": "OBS-SYN-901",
+        "estate_id": "EST-SYN-901",
+        "division_id": "DIV-SYN-901",
+        "revision_id": "OBS-SYN-901-R1",
+        "revision_number": 1,
+        "severity": "high",
+        "status": "flagged",
+        "version": 3,
+        "submitted_at": "2035-01-01T09:10:00Z",
+        "claimed_by": "USR-SUP-SYN-901",
+        "final_decision_at": "2035-01-01T09:30:00Z"
+      }
+    },
+    "requestCorrection": {
+      "request": {
+        "path": {
+          "review_id": "REV-SYN-901"
+        },
+        "headers": {
+          "Idempotency-Key": "synthetic-correction-901"
+        },
+        "body": {
+          "expected_version": 2,
+          "reason": "Synthetic scenario: request a replacement evidence example."
+        }
+      },
+      "response": {
+        "review": {
+          "review_id": "REV-SYN-901",
+          "observation_id": "OBS-SYN-901",
+          "estate_id": "EST-SYN-901",
+          "division_id": "DIV-SYN-901",
+          "revision_id": "OBS-SYN-901-R1",
+          "revision_number": 1,
+          "severity": "high",
+          "status": "correction_requested",
+          "version": 3,
+          "submitted_at": "2035-01-01T09:10:00Z",
+          "claimed_by": "USR-SUP-SYN-901",
+          "final_decision_at": null
+        },
+        "correction": {
+          "correction_id": "COR-SYN-901",
+          "base_revision_id": "OBS-SYN-901-R1",
+          "base_revision_number": 1,
+          "requested_revision_number": 2,
+          "status": "requested",
+          "reason": "Synthetic scenario: request a replacement evidence example."
+        }
+      }
+    }
+  },
+  "errors": {
+    "versionConflict": {
+      "code": "VERSION_CONFLICT",
+      "message": "Synthetic example: the supplied Review version is stale.",
+      "correlation_id": "REQ-SYN-901",
+      "details": {
+        "current_version": 3
+      }
+    },
+    "scopeDenied": {
+      "code": "SCOPE_DENIED",
+      "message": "Synthetic scope denial.",
+      "correlation_id": "REQ-SYN-901",
+      "details": {}
+    }
+  },
+  "events": {
+    "ObservationSubmitted": {
+      "event_id": "EVT-SYN-ObservationSubmitted-901",
+      "event_type": "ObservationSubmitted",
+      "schema_version": 1,
+      "producer": "capture",
+      "aggregate_id": "OBS-SYN-901",
+      "sequence": 1,
+      "occurred_at": "2035-01-01T09:30:00Z",
+      "actor_id": null,
+      "correlation_id": "REQ-SYN-901",
+      "causation_id": null,
+      "idempotency_key": null,
+      "estate_id": "EST-SYN-901",
+      "division_id": "DIV-SYN-901",
+      "payload": {
+        "observation_id": "OBS-SYN-901",
+        "revision_id": "OBS-SYN-901-R1",
+        "revision_number": 1,
+        "submitted_at": "2035-01-01T09:10:00Z",
+        "captured_at": "2035-01-01T09:00:00Z",
+        "severity": "high",
+        "gps": null,
+        "provenance": "field_capture",
+        "suspected_disease_id": null
+      }
+    },
+    "ReviewVerified": {
+      "event_id": "EVT-SYN-ReviewVerified-901",
+      "event_type": "ReviewVerified",
+      "schema_version": 1,
+      "producer": "review",
+      "aggregate_id": "REV-SYN-901",
+      "sequence": 3,
+      "occurred_at": "2035-01-01T09:30:00Z",
+      "actor_id": "USR-SUP-SYN-901",
+      "correlation_id": "REQ-SYN-901",
+      "causation_id": "REQ-SYN-901",
+      "idempotency_key": "synthetic-verify-901",
+      "estate_id": "EST-SYN-901",
+      "division_id": "DIV-SYN-901",
+      "payload": {
+        "observation_id": "OBS-SYN-901",
+        "revision_id": "OBS-SYN-901-R1",
+        "revision_number": 1,
+        "decision": "verified",
+        "reason": null
+      }
+    },
+    "ReviewFlagged": {
+      "event_id": "EVT-SYN-ReviewFlagged-901",
+      "event_type": "ReviewFlagged",
+      "schema_version": 1,
+      "producer": "review",
+      "aggregate_id": "REV-SYN-901",
+      "sequence": 3,
+      "occurred_at": "2035-01-01T09:30:00Z",
+      "actor_id": "USR-SUP-SYN-901",
+      "correlation_id": "REQ-SYN-901",
+      "causation_id": "REQ-SYN-901",
+      "idempotency_key": "synthetic-flag-901",
+      "estate_id": "EST-SYN-901",
+      "division_id": "DIV-SYN-901",
+      "payload": {
+        "observation_id": "OBS-SYN-901",
+        "revision_id": "OBS-SYN-901-R1",
+        "revision_number": 1,
+        "decision": "flagged",
+        "reason": "Synthetic scenario: example evidence review requires follow-up."
+      }
+    },
+    "CorrectionRequested": {
+      "event_id": "EVT-SYN-CorrectionRequested-901",
+      "event_type": "CorrectionRequested",
+      "schema_version": 1,
+      "producer": "review",
+      "aggregate_id": "REV-SYN-901",
+      "sequence": 3,
+      "occurred_at": "2035-01-01T09:30:00Z",
+      "actor_id": "USR-SUP-SYN-901",
+      "correlation_id": "REQ-SYN-901",
+      "causation_id": "REQ-SYN-901",
+      "idempotency_key": "synthetic-correction-901",
+      "estate_id": "EST-SYN-901",
+      "division_id": "DIV-SYN-901",
+      "payload": {
+        "observation_id": "OBS-SYN-901",
+        "correction_id": "COR-SYN-901",
+        "base_revision_id": "OBS-SYN-901-R1",
+        "base_revision_number": 1,
+        "requested_revision_number": 2,
+        "reason": "Synthetic scenario: request a replacement evidence example."
+      }
+    }
+  }
+}

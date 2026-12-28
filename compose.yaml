@@ -1,0 +1,58 @@
+name: tealeaf-review-local
+
+x-review-postgres: &review-postgres
+  image: postgres:17
+  healthcheck:
+    test:
+      [
+        'CMD-SHELL',
+        'pg_isready -h 127.0.0.1 -U "$$REVIEW_RUNTIME_USER" -d "$$POSTGRES_DB"',
+      ]
+    interval: 2s
+    timeout: 3s
+    retries: 20
+    start_period: 5s
+
+services:
+  review-db:
+    <<: *review-postgres
+    environment:
+      POSTGRES_DB: review_dev
+      POSTGRES_PASSWORD: ${REVIEW_DB_BOOTSTRAP_PASSWORD:?Set REVIEW_DB_BOOTSTRAP_PASSWORD}
+      REVIEW_RUNTIME_USER: review_dev_app
+      REVIEW_RUNTIME_PASSWORD: ${REVIEW_DB_PASSWORD:?Set REVIEW_DB_PASSWORD}
+      REVIEW_MIGRATION_USER: review_dev_migrator
+      REVIEW_MIGRATION_PASSWORD: ${REVIEW_DB_MIGRATION_PASSWORD:?Set REVIEW_DB_MIGRATION_PASSWORD}
+    ports:
+      - '127.0.0.1:${REVIEW_DB_PORT:-55432}:5432'
+    volumes:
+      - review-dev-data:/var/lib/postgresql/data
+      - ./docker/review-postgres:/docker-entrypoint-initdb.d:ro
+    networks:
+      - review-dev
+
+  review-test-db:
+    <<: *review-postgres
+    profiles: [test]
+    environment:
+      POSTGRES_DB: review_test
+      POSTGRES_PASSWORD: ${REVIEW_TEST_DB_BOOTSTRAP_PASSWORD:?Set REVIEW_TEST_DB_BOOTSTRAP_PASSWORD}
+      REVIEW_RUNTIME_USER: review_test_app
+      REVIEW_RUNTIME_PASSWORD: ${REVIEW_TEST_DB_PASSWORD:?Set REVIEW_TEST_DB_PASSWORD}
+      REVIEW_MIGRATION_USER: review_test_migrator
+      REVIEW_MIGRATION_PASSWORD: ${REVIEW_TEST_DB_MIGRATION_PASSWORD:?Set REVIEW_TEST_DB_MIGRATION_PASSWORD}
+    ports:
+      - '127.0.0.1:${REVIEW_TEST_DB_PORT:-55433}:5432'
+    volumes:
+      - ./docker/review-postgres:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks:
+      - review-test
+
+volumes:
+  review-dev-data:
+
+networks:
+  review-dev:
+  review-test:

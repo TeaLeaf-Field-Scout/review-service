@@ -1,0 +1,82 @@
+{
+  "ObservationSubmitted": {
+    "producer": "capture",
+    "phase": "initial",
+    "schema": "review-events.schema.json#/$defs/ObservationSubmitted"
+  },
+  "ReviewVerified": {
+    "producer": "review",
+    "phase": "initial",
+    "schema": "review-events.schema.json#/$defs/ReviewVerified"
+  },
+  "ReviewFlagged": {
+    "producer": "review",
+    "phase": "initial",
+    "schema": "review-events.schema.json#/$defs/ReviewFlagged"
+  },
+  "CorrectionRequested": {
+    "producer": "review",
+    "phase": "initial",
+    "schema": "review-events.schema.json#/$defs/CorrectionRequested"
+  },
+  "CorrectionResubmitted": {
+    "producer": "capture",
+    "phase": "dependent",
+    "schema": "review-events.schema.json#/$defs/CorrectionResubmitted"
+  },
+  "RevisionApplied": {
+    "producer": "capture",
+    "phase": "dependent",
+    "schema": "review-events.schema.json#/$defs/RevisionApplied"
+  },
+  "CorrectionApproved": {
+    "producer": "review",
+    "phase": "deferred",
+    "schema": "review-events.schema.json#/$defs/CorrectionApproved"
+  },
+  "CorrectionRejected": {
+    "producer": "review",
+    "phase": "deferred",
+    "schema": "review-events.schema.json#/$defs/CorrectionRejected"
+  },
+  "CorrectionCancelled": {
+    "producer": "review",
+    "phase": "deferred",
+    "schema": "review-events.schema.json#/$defs/CorrectionCancelled"
+  },
+  "ExpertReviewRequested": {
+    "producer": "review",
+    "phase": "deferred",
+    "schema": "review-events.schema.json#/$defs/ExpertReviewRequested"
+  },
+  "ExpertCaseLinked": {
+    "producer": "cases",
+    "phase": "deferred",
+    "schema": "review-events.schema.json#/$defs/ExpertCaseLinked"
+  },
+  "DiagnosisConfirmed": {
+    "producer": "cases",
+    "phase": "deferred",
+    "schema": "review-events.schema.json#/$defs/DiagnosisConfirmed"
+  },
+  "ExpertReferralConfirmed": {
+    "producer": "review",
+    "phase": "deferred",
+    "schema": "review-events.schema.json#/$defs/ExpertReferralConfirmed"
+  },
+  "QuarantineDecisionRecorded": {
+    "producer": "review",
+    "phase": "deferred",
+    "schema": "review-events.schema.json#/$defs/QuarantineDecisionRecorded"
+  },
+  "QuarantineIngested": {
+    "producer": "capture",
+    "phase": "deferred",
+    "schema": "review-events.schema.json#/$defs/QuarantineIngested"
+  },
+  "QuarantineIngestFailed": {
+    "producer": "capture",
+    "phase": "deferred",
+    "schema": "review-events.schema.json#/$defs/QuarantineIngestFailed"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "status": "draft",
+  "idempotency_retention_hours": 168,
+  "queue_cursor_ttl_minutes": 15,
+  "detail_cursor_ttl_minutes": 15,
+  "queue_page_size": 25,
+  "queue_max_page_size": 100,
+  "detail_page_size": 50,
+  "claim_expiry": "none_in_initial_slice"
+}

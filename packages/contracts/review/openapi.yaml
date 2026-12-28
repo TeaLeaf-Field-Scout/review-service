@@ -1,0 +1,2309 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TeaLeaf Supervisor Review API",
+    "version": "0.1.0-draft",
+    "description": "Phase 1 approval draft. All examples are synthetic."
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/reviews": {
+      "get": {
+        "operationId": "listReviews",
+        "x-permissions": [
+          "review.queue.read_scoped"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Queue"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "review_id": "REV-SYN-901",
+                      "observation_id": "OBS-SYN-901",
+                      "estate_id": "EST-SYN-901",
+                      "division_id": "DIV-SYN-901",
+                      "revision_id": "OBS-SYN-901-R1",
+                      "revision_number": 1,
+                      "severity": "high",
+                      "status": "submitted",
+                      "version": 1,
+                      "submitted_at": "2035-01-01T09:10:00Z",
+                      "claimed_by": null,
+                      "final_decision_at": null
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "value": {
+                      "code": "INVALID_REQUEST",
+                      "message": "invalid request",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "unauthenticated",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PERMISSION_DENIED, SCOPE_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PERMISSION_DENIED": {
+                    "value": {
+                      "code": "PERMISSION_DENIED",
+                      "message": "permission denied",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "SCOPE_DENIED": {
+                    "value": {
+                      "code": "SCOPE_DENIED",
+                      "message": "Synthetic scope denial.",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "code": "VALIDATION_FAILED",
+                      "message": "validation failed",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "An unexpected error occurred.",
+                  "correlation_id": "REQ-SYN-901",
+                  "details": {}
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "DEPENDENCY_UNAVAILABLE": {
+                    "value": {
+                      "code": "DEPENDENCY_UNAVAILABLE",
+                      "message": "dependency unavailable",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Filter authorized records by capture time, with captured_from inclusive and captured_before exclusive. Order by submitted_at descending, then review_id descending.",
+        "parameters": [
+          {
+            "name": "estate_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "division_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "submitted",
+                "in_review",
+                "correction_requested",
+                "verified",
+                "flagged"
+              ]
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          {
+            "name": "captured_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "captured_before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          }
+        ]
+      }
+    },
+    "/v1/reviews/{review_id}": {
+      "parameters": [
+        {
+          "name": "review_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getReview",
+        "x-permissions": [
+          "review.queue.read_scoped"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                },
+                "example": {
+                  "review_id": "REV-SYN-901",
+                  "observation_id": "OBS-SYN-901",
+                  "estate_id": "EST-SYN-901",
+                  "division_id": "DIV-SYN-901",
+                  "revision_id": "OBS-SYN-901-R1",
+                  "revision_number": 1,
+                  "severity": "high",
+                  "status": "submitted",
+                  "version": 1,
+                  "submitted_at": "2035-01-01T09:10:00Z",
+                  "claimed_by": null,
+                  "final_decision_at": null,
+                  "captured_at": "2035-01-01T09:00:00Z",
+                  "gps": null,
+                  "provenance": "field_capture",
+                  "suspected_disease_id": null,
+                  "active_correction": null,
+                  "revisions": [
+                    {
+                      "revision_id": "OBS-SYN-901-R1",
+                      "revision_number": 1,
+                      "image_ids": [
+                        "IMG-SYN-901"
+                      ]
+                    }
+                  ],
+                  "history": [
+                    {
+                      "version": 1,
+                      "action": "submitted",
+                      "from_status": null,
+                      "to_status": "submitted",
+                      "revision_id": "OBS-SYN-901-R1",
+                      "revision_number": 1,
+                      "occurred_at": "2035-01-01T09:10:00Z",
+                      "actor_id": null,
+                      "reason": null
+                    }
+                  ],
+                  "next_revision_cursor": null,
+                  "next_history_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "value": {
+                      "code": "INVALID_REQUEST",
+                      "message": "invalid request",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "unauthenticated",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PERMISSION_DENIED, SCOPE_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PERMISSION_DENIED": {
+                    "value": {
+                      "code": "PERMISSION_DENIED",
+                      "message": "permission denied",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "SCOPE_DENIED": {
+                    "value": {
+                      "code": "SCOPE_DENIED",
+                      "message": "Synthetic scope denial.",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "REVIEW_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "REVIEW_NOT_FOUND": {
+                    "value": {
+                      "code": "REVIEW_NOT_FOUND",
+                      "message": "review not found",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "code": "VALIDATION_FAILED",
+                      "message": "validation failed",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "An unexpected error occurred.",
+                  "correlation_id": "REQ-SYN-901",
+                  "details": {}
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "DEPENDENCY_UNAVAILABLE": {
+                    "value": {
+                      "code": "DEPENDENCY_UNAVAILABLE",
+                      "message": "dependency unavailable",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Revision and history lists each return up to 50 entries in descending revision number and version order respectively. Evidence references are resolved through the Capture image access contract.",
+        "parameters": [
+          {
+            "name": "revision_cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          {
+            "name": "history_cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          }
+        ]
+      }
+    },
+    "/v1/reviews/{review_id}/claim": {
+      "parameters": [
+        {
+          "name": "review_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "post": {
+        "operationId": "claimReview",
+        "x-permissions": [
+          "review.claim.write_scoped"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                },
+                "example": {
+                  "review_id": "REV-SYN-901",
+                  "observation_id": "OBS-SYN-901",
+                  "estate_id": "EST-SYN-901",
+                  "division_id": "DIV-SYN-901",
+                  "revision_id": "OBS-SYN-901-R1",
+                  "revision_number": 1,
+                  "severity": "high",
+                  "status": "in_review",
+                  "version": 2,
+                  "submitted_at": "2035-01-01T09:10:00Z",
+                  "claimed_by": "USR-SUP-SYN-901",
+                  "final_decision_at": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "value": {
+                      "code": "INVALID_REQUEST",
+                      "message": "invalid request",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "unauthenticated",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PERMISSION_DENIED, SCOPE_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PERMISSION_DENIED": {
+                    "value": {
+                      "code": "PERMISSION_DENIED",
+                      "message": "permission denied",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "SCOPE_DENIED": {
+                    "value": {
+                      "code": "SCOPE_DENIED",
+                      "message": "Synthetic scope denial.",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "REVIEW_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "REVIEW_NOT_FOUND": {
+                    "value": {
+                      "code": "REVIEW_NOT_FOUND",
+                      "message": "review not found",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT, INVALID_TRANSITION, CLAIM_REQUIRED, ACTIVE_CORRECTION, IDEMPOTENCY_KEY_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VERSION_CONFLICT": {
+                    "value": {
+                      "code": "VERSION_CONFLICT",
+                      "message": "Synthetic example: the supplied Review version is stale.",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {
+                        "current_version": 3
+                      }
+                    }
+                  },
+                  "INVALID_TRANSITION": {
+                    "value": {
+                      "code": "INVALID_TRANSITION",
+                      "message": "invalid transition",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "CLAIM_REQUIRED": {
+                    "value": {
+                      "code": "CLAIM_REQUIRED",
+                      "message": "claim required",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "IDEMPOTENCY_KEY_REUSED": {
+                    "value": {
+                      "code": "IDEMPOTENCY_KEY_REUSED",
+                      "message": "idempotency key reused",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "code": "VALIDATION_FAILED",
+                      "message": "validation failed",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "An unexpected error occurred.",
+                  "correlation_id": "REQ-SYN-901",
+                  "details": {}
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "DEPENDENCY_UNAVAILABLE": {
+                    "value": {
+                      "code": "DEPENDENCY_UNAVAILABLE",
+                      "message": "dependency unavailable",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Move submitted to in_review and claim it for the authenticated supervisor. See settings.yaml and design.md for replay and conflict precedence.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expected_version"
+                ],
+                "properties": {
+                  "expected_version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                }
+              },
+              "example": {
+                "expected_version": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/reviews/{review_id}/verify": {
+      "parameters": [
+        {
+          "name": "review_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "post": {
+        "operationId": "verifyReview",
+        "x-permissions": [
+          "review.decision.write_scoped"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                },
+                "example": {
+                  "review_id": "REV-SYN-901",
+                  "observation_id": "OBS-SYN-901",
+                  "estate_id": "EST-SYN-901",
+                  "division_id": "DIV-SYN-901",
+                  "revision_id": "OBS-SYN-901-R1",
+                  "revision_number": 1,
+                  "severity": "high",
+                  "status": "verified",
+                  "version": 3,
+                  "submitted_at": "2035-01-01T09:10:00Z",
+                  "claimed_by": "USR-SUP-SYN-901",
+                  "final_decision_at": "2035-01-01T09:30:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "value": {
+                      "code": "INVALID_REQUEST",
+                      "message": "invalid request",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "unauthenticated",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PERMISSION_DENIED, SCOPE_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PERMISSION_DENIED": {
+                    "value": {
+                      "code": "PERMISSION_DENIED",
+                      "message": "permission denied",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "SCOPE_DENIED": {
+                    "value": {
+                      "code": "SCOPE_DENIED",
+                      "message": "Synthetic scope denial.",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "REVIEW_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "REVIEW_NOT_FOUND": {
+                    "value": {
+                      "code": "REVIEW_NOT_FOUND",
+                      "message": "review not found",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT, INVALID_TRANSITION, CLAIM_REQUIRED, ACTIVE_CORRECTION, IDEMPOTENCY_KEY_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VERSION_CONFLICT": {
+                    "value": {
+                      "code": "VERSION_CONFLICT",
+                      "message": "Synthetic example: the supplied Review version is stale.",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {
+                        "current_version": 3
+                      }
+                    }
+                  },
+                  "INVALID_TRANSITION": {
+                    "value": {
+                      "code": "INVALID_TRANSITION",
+                      "message": "invalid transition",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "CLAIM_REQUIRED": {
+                    "value": {
+                      "code": "CLAIM_REQUIRED",
+                      "message": "claim required",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "IDEMPOTENCY_KEY_REUSED": {
+                    "value": {
+                      "code": "IDEMPOTENCY_KEY_REUSED",
+                      "message": "idempotency key reused",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "code": "VALIDATION_FAILED",
+                      "message": "validation failed",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "An unexpected error occurred.",
+                  "correlation_id": "REQ-SYN-901",
+                  "details": {}
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "DEPENDENCY_UNAVAILABLE": {
+                    "value": {
+                      "code": "DEPENDENCY_UNAVAILABLE",
+                      "message": "dependency unavailable",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Finalize an in_review record as verified. An optional decision note is accepted as reason. See settings.yaml and design.md for replay and conflict precedence.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expected_version"
+                ],
+                "properties": {
+                  "expected_version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              "example": {
+                "expected_version": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/reviews/{review_id}/flag": {
+      "parameters": [
+        {
+          "name": "review_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "post": {
+        "operationId": "flagReview",
+        "x-permissions": [
+          "review.decision.write_scoped"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                },
+                "example": {
+                  "review_id": "REV-SYN-901",
+                  "observation_id": "OBS-SYN-901",
+                  "estate_id": "EST-SYN-901",
+                  "division_id": "DIV-SYN-901",
+                  "revision_id": "OBS-SYN-901-R1",
+                  "revision_number": 1,
+                  "severity": "high",
+                  "status": "flagged",
+                  "version": 3,
+                  "submitted_at": "2035-01-01T09:10:00Z",
+                  "claimed_by": "USR-SUP-SYN-901",
+                  "final_decision_at": "2035-01-01T09:30:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "value": {
+                      "code": "INVALID_REQUEST",
+                      "message": "invalid request",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "unauthenticated",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PERMISSION_DENIED, SCOPE_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PERMISSION_DENIED": {
+                    "value": {
+                      "code": "PERMISSION_DENIED",
+                      "message": "permission denied",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "SCOPE_DENIED": {
+                    "value": {
+                      "code": "SCOPE_DENIED",
+                      "message": "Synthetic scope denial.",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "REVIEW_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "REVIEW_NOT_FOUND": {
+                    "value": {
+                      "code": "REVIEW_NOT_FOUND",
+                      "message": "review not found",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT, INVALID_TRANSITION, CLAIM_REQUIRED, ACTIVE_CORRECTION, IDEMPOTENCY_KEY_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VERSION_CONFLICT": {
+                    "value": {
+                      "code": "VERSION_CONFLICT",
+                      "message": "Synthetic example: the supplied Review version is stale.",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {
+                        "current_version": 3
+                      }
+                    }
+                  },
+                  "INVALID_TRANSITION": {
+                    "value": {
+                      "code": "INVALID_TRANSITION",
+                      "message": "invalid transition",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "CLAIM_REQUIRED": {
+                    "value": {
+                      "code": "CLAIM_REQUIRED",
+                      "message": "claim required",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "IDEMPOTENCY_KEY_REUSED": {
+                    "value": {
+                      "code": "IDEMPOTENCY_KEY_REUSED",
+                      "message": "idempotency key reused",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "code": "VALIDATION_FAILED",
+                      "message": "validation failed",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "An unexpected error occurred.",
+                  "correlation_id": "REQ-SYN-901",
+                  "details": {}
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "DEPENDENCY_UNAVAILABLE": {
+                    "value": {
+                      "code": "DEPENDENCY_UNAVAILABLE",
+                      "message": "dependency unavailable",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Finalize an in_review record as flagged. See settings.yaml and design.md for replay and conflict precedence.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expected_version",
+                  "reason"
+                ],
+                "properties": {
+                  "expected_version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              "example": {
+                "expected_version": 2,
+                "reason": "Synthetic scenario: example evidence review requires follow-up."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/reviews/{review_id}/request-correction": {
+      "parameters": [
+        {
+          "name": "review_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      ],
+      "post": {
+        "operationId": "requestCorrection",
+        "x-permissions": [
+          "review.correction.request_scoped"
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionResult"
+                },
+                "example": {
+                  "review": {
+                    "review_id": "REV-SYN-901",
+                    "observation_id": "OBS-SYN-901",
+                    "estate_id": "EST-SYN-901",
+                    "division_id": "DIV-SYN-901",
+                    "revision_id": "OBS-SYN-901-R1",
+                    "revision_number": 1,
+                    "severity": "high",
+                    "status": "correction_requested",
+                    "version": 3,
+                    "submitted_at": "2035-01-01T09:10:00Z",
+                    "claimed_by": "USR-SUP-SYN-901",
+                    "final_decision_at": null
+                  },
+                  "correction": {
+                    "correction_id": "COR-SYN-901",
+                    "base_revision_id": "OBS-SYN-901-R1",
+                    "base_revision_number": 1,
+                    "requested_revision_number": 2,
+                    "status": "requested",
+                    "reason": "Synthetic scenario: request a replacement evidence example."
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "value": {
+                      "code": "INVALID_REQUEST",
+                      "message": "invalid request",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "const": "Bearer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "unauthenticated",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PERMISSION_DENIED, SCOPE_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "PERMISSION_DENIED": {
+                    "value": {
+                      "code": "PERMISSION_DENIED",
+                      "message": "permission denied",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "SCOPE_DENIED": {
+                    "value": {
+                      "code": "SCOPE_DENIED",
+                      "message": "Synthetic scope denial.",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "REVIEW_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "REVIEW_NOT_FOUND": {
+                    "value": {
+                      "code": "REVIEW_NOT_FOUND",
+                      "message": "review not found",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT, INVALID_TRANSITION, CLAIM_REQUIRED, ACTIVE_CORRECTION, IDEMPOTENCY_KEY_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VERSION_CONFLICT": {
+                    "value": {
+                      "code": "VERSION_CONFLICT",
+                      "message": "Synthetic example: the supplied Review version is stale.",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {
+                        "current_version": 3
+                      }
+                    }
+                  },
+                  "INVALID_TRANSITION": {
+                    "value": {
+                      "code": "INVALID_TRANSITION",
+                      "message": "invalid transition",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "CLAIM_REQUIRED": {
+                    "value": {
+                      "code": "CLAIM_REQUIRED",
+                      "message": "claim required",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "ACTIVE_CORRECTION": {
+                    "value": {
+                      "code": "ACTIVE_CORRECTION",
+                      "message": "active correction",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  },
+                  "IDEMPOTENCY_KEY_REUSED": {
+                    "value": {
+                      "code": "IDEMPOTENCY_KEY_REUSED",
+                      "message": "idempotency key reused",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "code": "VALIDATION_FAILED",
+                      "message": "validation failed",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "An unexpected error occurred.",
+                  "correlation_id": "REQ-SYN-901",
+                  "details": {}
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DEPENDENCY_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "DEPENDENCY_UNAVAILABLE": {
+                    "value": {
+                      "code": "DEPENDENCY_UNAVAILABLE",
+                      "message": "dependency unavailable",
+                      "correlation_id": "REQ-SYN-901",
+                      "details": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Create a correction against the current effective revision and block decisions. See settings.yaml and design.md for replay and conflict precedence.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expected_version",
+                  "reason"
+                ],
+                "properties": {
+                  "expected_version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              "example": {
+                "expected_version": 2,
+                "reason": "Synthetic scenario: request a replacement evidence example."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Review": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "review_id",
+          "observation_id",
+          "estate_id",
+          "division_id",
+          "revision_id",
+          "revision_number",
+          "severity",
+          "status",
+          "version",
+          "submitted_at",
+          "claimed_by",
+          "final_decision_at"
+        ],
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "observation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "estate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "division_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "revision_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "revision_number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "in_review",
+              "correction_requested",
+              "verified",
+              "flagged"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "claimed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "final_decision_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Queue": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            },
+            "maxItems": 100
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Detail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "review_id",
+          "observation_id",
+          "estate_id",
+          "division_id",
+          "revision_id",
+          "revision_number",
+          "severity",
+          "status",
+          "version",
+          "submitted_at",
+          "claimed_by",
+          "final_decision_at",
+          "captured_at",
+          "gps",
+          "provenance",
+          "suspected_disease_id",
+          "active_correction",
+          "revisions",
+          "history",
+          "next_revision_cursor",
+          "next_history_cursor"
+        ],
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "observation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "estate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "division_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "revision_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "revision_number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "in_review",
+              "correction_requested",
+              "verified",
+              "flagged"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "claimed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "final_decision_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "gps": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "latitude",
+                  "longitude",
+                  "accuracy_m"
+                ],
+                "properties": {
+                  "latitude": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "accuracy_m": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "suspected_disease_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "active_correction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Correction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "revision_id",
+                "revision_number",
+                "image_ids"
+              ],
+              "properties": {
+                "revision_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "revision_number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "image_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            },
+            "maxItems": 50
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "action",
+                "from_status",
+                "to_status",
+                "revision_id",
+                "revision_number",
+                "occurred_at",
+                "actor_id",
+                "reason"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "submitted",
+                    "claimed",
+                    "verified",
+                    "flagged",
+                    "correction_requested",
+                    "correction_resubmitted",
+                    "correction_approved",
+                    "revision_applied",
+                    "correction_rejected",
+                    "correction_cancelled"
+                  ]
+                },
+                "from_status": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "submitted",
+                        "in_review",
+                        "correction_requested",
+                        "verified",
+                        "flagged"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "to_status": {
+                  "type": "string",
+                  "enum": [
+                    "submitted",
+                    "in_review",
+                    "correction_requested",
+                    "verified",
+                    "flagged"
+                  ]
+                },
+                "revision_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "revision_number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "occurred_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "actor_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "maxItems": 50
+          },
+          "next_revision_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_history_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Correction": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "correction_id",
+          "base_revision_id",
+          "base_revision_number",
+          "requested_revision_number",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "correction_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "base_revision_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "base_revision_number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "requested_revision_number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "resubmitted",
+              "approved",
+              "applied",
+              "rejected",
+              "cancelled"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      },
+      "CorrectionResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "review",
+          "correction"
+        ],
+        "properties": {
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          },
+          "correction": {
+            "$ref": "#/components/schemas/Correction"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "correlation_id",
+          "details"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "PERMISSION_DENIED",
+              "SCOPE_DENIED",
+              "REVIEW_NOT_FOUND",
+              "VERSION_CONFLICT",
+              "INVALID_TRANSITION",
+              "CLAIM_REQUIRED",
+              "ACTIVE_CORRECTION",
+              "IDEMPOTENCY_KEY_REUSED",
+              "VALIDATION_FAILED",
+              "DEPENDENCY_UNAVAILABLE",
+              "INTERNAL_ERROR"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "correlation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "current_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "violations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "field",
+                    "message"
+                  ],
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
